@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌷 Flower Classifier AI</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .header h1 {
+            color: #2c3e50;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #7f8c8d;
+            font-size: 1.1em;
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+
+        .model-status {
+            background: #e8f5e8;
+            border: 2px solid #4CAF50;
+            border-radius: 10px;
+            padding: 10px;
+            margin: 15px 0;
+            font-weight: bold;
+            color: #2e7d32;
+        }
+
+        .flower-types {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .flower-type {
+            background: #f8f9fa;
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: 2px solid #e9ecef;
+            font-size: 0.9em;
+            color: #495057;
+        }
+
+        .upload-area {
+            border: 3px dashed #4CAF50;
+            border-radius: 15px;
+            padding: 50px 30px;
+            margin: 30px 0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background-color: #f9f9f9;
+        }
+
+        .upload-area:hover {
+            border-color: #45a049;
+            background-color: #f0f8f0;
+            transform: scale(1.02);
+        }
+
+        .upload-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+            color: #4CAF50;
+        }
+
+        #preview {
+            max-width: 300px;
+            max-height: 300px;
+            margin: 20px auto;
+            display: none;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .result {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 10px;
+            display: none;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .success {
+            background-color: #d4edda;
+            border: 2px solid #c3e6cb;
+            color: #155724;
+        }
+
+        .error {
+            background-color: #f8d7da;
+            border: 2px solid #f5c6cb;
+            color: #721c24;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+            margin: 10px 0;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(76, 175, 80, 0.4);
+        }
+
+        .btn:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .instructions {
+            background: #e3f2fd;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 20px 0;
+            text-align: left;
+        }
+
+        .instructions h3 {
+            color: #1565c0;
+            margin-bottom: 10px;
+        }
+
+        .instructions ul {
+            list-style-position: inside;
+            color: #37474f;
+        }
+
+        .instructions li {
+            margin: 5px 0;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌷 AI Flower Classifier</h1>
+            <p>Upload a flower image and our AI model will identify its type</p>
+            
+            <div class="model-status">
+                Model Status: {{ model_status }}
+            </div>
+        </div>
+
+        <div class="instructions">
+            <h3>📋 How to get best results:</h3>
+            <ul>
+                <li>Use clear, well-lit flower photos</li>
+                <li>Focus on a single flower in the image</li>
+                <li>Supported: Daisy, Dandelion, Rose, Sunflower, Tulip</li>
+                <li>Formats: JPG, PNG, JPEG (max 10MB)</li>
+            </ul>
+        </div>
+
+        <div class="flower-types">
+            <span class="flower-type">🌼 Daisy</span>
+            <span class="flower-type">🌞 Dandelion</span>
+            <span class="flower-type">🌹 Rose</span>
+            <span class="flower-type">🌻 Sunflower</span>
+            <span class="flower-type">🌷 Tulip</span>
+        </div>
+        
+        <div class="upload-area" id="uploadArea">
+            <div class="upload-icon">📁</div>
+            <h3>Drag & Drop Image Here</h3>
+            <p>or click to select a file</p>
+            <p style="font-size: 12px; color: #888; margin-top: 10px;">Supported: JPG, PNG, JPEG</p>
+            <input type="file" id="fileInput" accept="image/*" style="display: none;">
+        </div>
+        
+        <img id="preview" alt="Image preview">
+        
+        <button class="btn" onclick="predict()" id="predictBtn" disabled>🔍 Analyze Image</button>
+        
+        <div class="result" id="result"></div>
+    </div>
+
+    <script>
+        const fileInput = document.getElementById('fileInput');
+        const uploadArea = document.getElementById('uploadArea');
+        const preview = document.getElementById('preview');
+        const predictBtn = document.getElementById('predictBtn');
+        const result = document.getElementById('result');
+
+        // Click on upload area
+        uploadArea.addEventListener('click', () => fileInput.click());
+        
+        // Drag & drop functionality
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.style.borderColor = '#45a049';
+            uploadArea.style.background = '#f0f8f0';
+        });
+        
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.style.borderColor = '#4CAF50';
+            uploadArea.style.background = '#f9f9f9';
+        });
+        
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.style.borderColor = '#4CAF50';
+            uploadArea.style.background = '#f9f9f9';
+            if (e.dataTransfer.files.length) {
+                handleFile(e.dataTransfer.files[0]);
+            }
+        });
+
+        // File input change
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length) {
+                handleFile(e.target.files[0]);
+            }
+        });
+
+        function handleFile(file) {
+            if (!file.type.startsWith('image/')) {
+                alert('❌ Please select a valid image file (JPG, PNG, JPEG)');
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                preview.src = e.target.result;
+                preview.style.display = 'block';
+                predictBtn.disabled = false;
+                
+                // Hide previous result
+                result.style.display = 'none';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        async function predict() {
+            const file = fileInput.files[0];
+            if (!file) return;
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            predictBtn.disabled = true;
+            predictBtn.textContent = '🔄 Processing...';
+
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    result.innerHTML = `
+                        <h3>✅ Flower Identified!</h3>
+                        <p><strong>Type:</strong> ${data.prediction}</p>
+                        <p><strong>Confidence:</strong> ${data.confidence}%</p>
+                        <p style="font-size: 14px; color: #666; margin-top: 10px;">
+                            Our AI model analyzed the image and identified it as ${data.prediction}
+                        </p>
+                    `;
+                    result.className = 'result success';
+                    result.style.display = 'block';
+                } else {
+                    result.innerHTML = `
+                        <h3>❌ Error</h3>
+                        <p>${data.error}</p>
+                    `;
+                    result.className = 'result error';
+                    result.style.display = 'block';
+                }
+            } catch (error) {
+                result.innerHTML = `
+                    <h3>❌ Connection Error</h3>
+                    <p>Could not connect to server. Please try again.</p>
+                `;
+                result.className = 'result error';
+                result.style.display = 'block';
+            }
+
+            predictBtn.disabled = false;
+            predictBtn.textContent = '🔍 Analyze Image';
+        }
+
+        // Visual effects
+        document.addEventListener('DOMContentLoaded', function() {
+            const container = document.querySelector('.container');
+            container.style.opacity = '0';
+            container.style.transform = 'translateY(20px)';
+            
+            setTimeout(() => {
+                container.style.transition = 'all 0.5s ease';
+                container.style.opacity = '1';
+                container.style.transform = 'translateY(0)';
+            }, 100);
+        });
+    </script>
+</body>
+</html>
